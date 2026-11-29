@@ -1,3 +1,4 @@
+
 import streamlit as st
 from chatbot_engine import FAQChatbot
 from auth import init_db, register_user, login_user
@@ -52,8 +53,7 @@ h1, h2, h3, h4 {
     color: #46352F !important;
 }
 
-/* FORCE EMAIL AND PASSWORD BOXES TO WHITE */
-
+/* Text input backgrounds */
 .stTextInput div[data-baseweb="input"],
 .stTextInput div[data-baseweb="input"] > div,
 .stTextInput div[data-baseweb="input"] div,
@@ -191,7 +191,7 @@ div[data-baseweb="input"] button {
     line-height: 1.7 !important;
 }
 
-/* Headings */
+/* Main headings */
 [data-testid="stMarkdownContainer"] h2 {
     font-size: 30px !important;
     font-weight: 600 !important;
@@ -218,7 +218,9 @@ defaults = {
     "chat_list": [],
     "current_chat_id": None,
     "chatbot": None,
-    "editing_chat_id": None
+    "editing_chat_id": None,
+    "confirm_clear": False,
+    "suggested_prompt": None
 }
 
 for key, value in defaults.items():
@@ -369,12 +371,13 @@ with st.sidebar:
         st.session_state.messages = []
         st.session_state.current_chat_id = None
         st.session_state.editing_chat_id = None
+        st.session_state.suggested_prompt = None
         st.rerun()
 
     st.markdown("---")
     st.markdown("### History")
 
-    # Fetch saved chats
+    # FETCH SAVED CHATS
     saved_chats = get_user_chats(st.session_state.email)
 
     if saved_chats:
@@ -403,15 +406,16 @@ with st.sidebar:
                     ]
 
                     st.session_state.editing_chat_id = None
+                    st.session_state.suggested_prompt = None
                     st.rerun()
 
             # EDIT CHAT TITLE
             with col2:
 
                 if st.button(
-                        "Edit",
-                        key=f"edit_chat_{chat_id}",
-                        help="Rename chat"
+                    "Edit",
+                    key=f"edit_chat_{chat_id}",
+                    help="Rename chat"
                 ):
 
                     st.session_state.editing_chat_id = chat_id
@@ -421,9 +425,9 @@ with st.sidebar:
             with col3:
 
                 if st.button(
-                        "Del",
-                        key=f"delete_chat_{chat_id}",
-                        help="Delete chat"
+                    "Del",
+                    key=f"delete_chat_{chat_id}",
+                    help="Delete chat"
                 ):
 
                     delete_chat(
@@ -443,9 +447,7 @@ with st.sidebar:
             # RENAME FORM
             if st.session_state.editing_chat_id == chat_id:
 
-                with st.form(
-                    f"rename_form_{chat_id}"
-                ):
+                with st.form(f"rename_form_{chat_id}"):
 
                     new_title = st.text_input(
                         "New chat title",
@@ -453,9 +455,7 @@ with st.sidebar:
                         key=f"rename_input_{chat_id}"
                     )
 
-                    save_title = st.form_submit_button(
-                        "Save title"
-                    )
+                    save_title = st.form_submit_button("Save title")
 
                     if save_title:
 
@@ -484,18 +484,21 @@ with st.sidebar:
 
     else:
         st.caption("Your chats will appear here.")
+
     # CLEAR ALL CHAT HISTORY
     if st.button("🗑 Clear all chats", use_container_width=True):
         st.session_state.confirm_clear = True
 
-    if st.session_state.get("confirm_clear", False):
+    if st.session_state.confirm_clear:
 
         st.warning("Are you sure you want to delete all your chats?")
 
         col_yes, col_no = st.columns(2)
 
         with col_yes:
+
             if st.button("Yes, delete all", key="confirm_delete_all"):
+
                 delete_all_chats(st.session_state.email)
 
                 st.session_state.messages = []
@@ -506,9 +509,12 @@ with st.sidebar:
                 st.rerun()
 
         with col_no:
+
             if st.button("Cancel", key="cancel_delete_all"):
+
                 st.session_state.confirm_clear = False
                 st.rerun()
+
     st.markdown("---")
 
     with st.expander("About Zenith AI"):
@@ -524,14 +530,17 @@ with st.sidebar:
         st.session_state.current_chat_id = None
         st.session_state.editing_chat_id = None
         st.session_state.auth_page = "login"
+        st.session_state.confirm_clear = False
         st.rerun()
 
 
 # ---------- MAIN CHAT ----------
 st.markdown("### ✦ Zenith AI")
 
+
+# ---------- QUICK SUGGESTIONS ----------
 if not st.session_state.messages:
-    # QUICK SUGGESTIONS
+
     st.markdown("#### Try asking")
 
     suggestion_col1, suggestion_col2 = st.columns(2)
@@ -539,21 +548,33 @@ if not st.session_state.messages:
     with suggestion_col1:
 
         if st.button("💡 Explain a concept", use_container_width=True):
-            st.session_state.suggested_prompt = "Explain artificial intelligence in simple words with examples."
+
+            st.session_state.suggested_prompt = (
+                "Explain artificial intelligence in simple words with examples."
+            )
             st.rerun()
 
         if st.button("💻 Help me with coding", use_container_width=True):
-            st.session_state.suggested_prompt = "Teach me Python programming with a simple example."
+
+            st.session_state.suggested_prompt = (
+                "Teach me Python programming with a simple example."
+            )
             st.rerun()
 
     with suggestion_col2:
 
         if st.button("✍️ Write something", use_container_width=True):
-            st.session_state.suggested_prompt = "Help me write a professional email."
+
+            st.session_state.suggested_prompt = (
+                "Help me write a professional email."
+            )
             st.rerun()
 
         if st.button("🌍 Explore something", use_container_width=True):
-            st.session_state.suggested_prompt = "Tell me an interesting fact about the world."
+
+            st.session_state.suggested_prompt = (
+                "Tell me an interesting fact about the world."
+            )
             st.rerun()
 
     st.markdown("<br><br>", unsafe_allow_html=True)
@@ -571,60 +592,60 @@ if not st.session_state.messages:
 
 
 # ---------- DISPLAY MESSAGES ----------
-# ---------- DISPLAY MESSAGES ----------
 for message in st.session_state.messages:
 
     with st.chat_message(message["role"]):
 
-        if message["role"] == "assistant":
-            st.markdown(message["content"])
+        st.markdown(message["content"])
 
-            # Copyable response
+        # COPYABLE AI RESPONSE
+        if message["role"] == "assistant":
+
             st.code(
                 message["content"],
                 language=None
             )
 
-        else:
-            st.markdown(message["content"])
-    # ---------- EXPORT CHAT ----------
-    if st.session_state.messages:
 
-        export_text = ""
+# ---------- EXPORT CHAT ----------
+if st.session_state.messages:
 
-        for message in st.session_state.messages:
-            role = "You" if message["role"] == "user" else "Zenith AI"
+    export_text = ""
 
-            export_text += f"{role}:\n{message['content']}\n\n"
-            export_text += "-" * 50 + "\n\n"
+    for message in st.session_state.messages:
 
-        st.download_button(
-            label="⬇ Download Chat",
-            data=export_text,
-            file_name="Zenith_AI_Chat.txt",
-            mime="text/plain",
-            use_container_width=True,
-            key="zenith_download_chat"
-        )
+        role = "You" if message["role"] == "user" else "Zenith AI"
 
-    with st.chat_message(message["role"]):
-        st.markdown(message["content"])
+        export_text += f"{role}:\n{message['content']}\n\n"
+        export_text += "-" * 50 + "\n\n"
+
+    st.download_button(
+        label="⬇ Download Chat",
+        data=export_text,
+        file_name="Zenith_AI_Chat.txt",
+        mime="text/plain",
+        use_container_width=True,
+        key="zenith_download_chat"
+    )
 
 
 # ---------- CHAT INPUT ----------
-
 prompt = st.chat_input(
     "Ask anything...",
     key="zenith_main_chat_input"
 )
-# Use a suggestion if one was clicked
-if st.session_state.get("suggested_prompt"):
+
+# HANDLE SUGGESTED PROMPT
+if st.session_state.suggested_prompt:
+
     prompt = st.session_state.suggested_prompt
     st.session_state.suggested_prompt = None
 
+
+# ---------- PROCESS USER QUESTION ----------
 if prompt:
 
-    # Create new database conversation on first message
+    # CREATE NEW CONVERSATION
     if st.session_state.current_chat_id is None:
 
         chat_title = prompt[:40]
@@ -645,12 +666,13 @@ if prompt:
 
     save_message(chat_id, "user", prompt)
 
+    # PREVIOUS CONVERSATION HISTORY
+    history = st.session_state.messages[:-1]
+
+    # GENERATE AI RESPONSE
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    history = st.session_state.messages[:-1]
-
-    # GENERATE ANSWER
     with st.chat_message("assistant"):
 
         with st.spinner("Thinking..."):
@@ -660,9 +682,15 @@ if prompt:
                 history
             )
 
-            st.markdown(answer)
+        st.markdown(answer)
 
-    # SAVE ASSISTANT MESSAGE
+        # COPYABLE RESPONSE
+        st.code(
+            answer,
+            language=None
+        )
+
+    # SAVE ASSISTANT RESPONSE
     st.session_state.messages.append(
         {"role": "assistant", "content": answer}
     )
@@ -671,16 +699,17 @@ if prompt:
 
     st.rerun()
 
-    # ---------- FOOTER ----------
-    st.markdown("""
-    <div style="
-        text-align: center;
-        padding: 20px 10px;
-        margin-top: 40px;
-        color: #77716A;
-        font-size: 13px;
-    ">
-        ✦ Zenith AI · Your personal AI assistant<br>
-        Built with Streamlit & Gemini
-    </div>
-    """, unsafe_allow_html=True)
+
+# ---------- FOOTER ----------
+st.markdown("""
+<div style="
+    text-align: center;
+    padding: 20px 10px;
+    margin-top: 40px;
+    color: #77716A;
+    font-size: 13px;
+">
+    ✦ Zenith AI · Your personal AI assistant<br>
+    Built with Streamlit & Gemini
+</div>
+""", unsafe_allow_html=True)
