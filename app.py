@@ -599,7 +599,23 @@ for message in st.session_state.messages:
         st.markdown(message["content"])
 
         # COPYABLE AI RESPONSE
+        # COPYABLE AI RESPONSE - LIGHT STYLE
         if message["role"] == "assistant":
+            st.markdown("""
+            <style>
+            [data-testid="stCodeBlock"] {
+                background-color: #FFFFFF !important;
+                border: 1px solid #E3D8CD !important;
+                border-radius: 12px !important;
+            }
+
+            [data-testid="stCodeBlock"] pre,
+            [data-testid="stCodeBlock"] code {
+                background-color: #FFFFFF !important;
+                color: #292724 !important;
+            }
+            </style>
+            """, unsafe_allow_html=True)
 
             st.code(
                 message["content"],
@@ -608,7 +624,44 @@ for message in st.session_state.messages:
 
 
 # ---------- EXPORT CHAT ----------
-if st.session_state.messages:
+    if st.session_state.messages:
+
+        from fpdf import FPDF
+
+        pdf = FPDF()
+        pdf.set_auto_page_break(auto=True, margin=15)
+        pdf.add_page()
+
+        pdf.set_font("Helvetica", "B", 18)
+        pdf.cell(0, 12, "Zenith AI - Chat History", new_x="LMARGIN", new_y="NEXT")
+
+        pdf.ln(5)
+
+        for message in st.session_state.messages:
+            role = "You" if message["role"] == "user" else "Zenith AI"
+            content = message["content"]
+
+            # Basic font compatibility
+            content = content.encode("latin-1", "replace").decode("latin-1")
+
+            pdf.set_font("Helvetica", "B", 12)
+            pdf.cell(0, 8, role, new_x="LMARGIN", new_y="NEXT")
+
+            pdf.set_font("Helvetica", "", 11)
+            pdf.multi_cell(0, 7, content)
+
+            pdf.ln(4)
+
+        pdf_bytes = pdf.output()
+
+        st.download_button(
+            label="⬇ Download Chat as PDF",
+            data=pdf_bytes,
+            file_name="Zenith_AI_Chat.pdf",
+            mime="application/pdf",
+            key="zenith_download_pdf",
+            use_container_width=True
+        )
 
     export_text = ""
 
