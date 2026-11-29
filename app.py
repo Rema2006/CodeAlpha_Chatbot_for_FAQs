@@ -603,7 +603,8 @@ for message in st.session_state.messages:
             data=export_text,
             file_name="Zenith_AI_Chat.txt",
             mime="text/plain",
-            use_container_width=True
+            use_container_width=True,
+            key="zenith_download_chat"
         )
 
     with st.chat_message(message["role"]):
