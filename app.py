@@ -1,5 +1,7 @@
 
 import streamlit as st
+from fpdf import FPDF
+
 from chatbot_engine import FAQChatbot
 from auth import init_db, register_user, login_user
 from chat_history import (
@@ -189,6 +191,25 @@ div[data-baseweb="input"] button {
     color: #292724 !important;
     font-size: 16px !important;
     line-height: 1.7 !important;
+}
+
+/* WHITE COPY BOX */
+.stTextArea textarea {
+    background-color: #FFFFFF !important;
+    color: #292724 !important;
+    -webkit-text-fill-color: #292724 !important;
+    border: 1px solid #E3D8CD !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    color-scheme: light !important;
+    opacity: 1 !important;
+}
+
+.stTextArea textarea:disabled {
+    background-color: #FFFFFF !important;
+    color: #292724 !important;
+    -webkit-text-fill-color: #292724 !important;
+    opacity: 1 !important;
 }
 
 /* Main headings */
@@ -592,93 +613,79 @@ if not st.session_state.messages:
 
 
 # ---------- DISPLAY MESSAGES ----------
-for message in st.session_state.messages:
+for i, message in enumerate(st.session_state.messages):
 
     with st.chat_message(message["role"]):
 
         st.markdown(message["content"])
 
-        # COPYABLE AI RESPONSE
-        # COPYABLE AI RESPONSE - LIGHT STYLE
+        # WHITE COPYABLE RESPONSE BOX
         if message["role"] == "assistant":
-            st.markdown("""
-            <style>
-            [data-testid="stCodeBlock"] {
-                background-color: #FFFFFF !important;
-                border: 1px solid #E3D8CD !important;
-                border-radius: 12px !important;
-            }
 
-            [data-testid="stCodeBlock"] pre,
-            [data-testid="stCodeBlock"] code {
-                background-color: #FFFFFF !important;
-                color: #292724 !important;
-            }
-            </style>
-            """, unsafe_allow_html=True)
-
-            st.code(
-                message["content"],
-                language=None
+            st.text_area(
+                "Copy response",
+                value=message["content"],
+                height=min(
+                    max(120, len(message["content"]) // 3),
+                    400
+                ),
+                key=f"copy_response_{i}",
+                disabled=True,
+                label_visibility="collapsed"
             )
 
 
-# ---------- EXPORT CHAT ----------
-    if st.session_state.messages:
+# ---------- EXPORT CHAT AS PDF ----------
+# This section is outside the message loop.
 
-        from fpdf import FPDF
+if st.session_state.messages:
 
-        pdf = FPDF()
-        pdf.set_auto_page_break(auto=True, margin=15)
-        pdf.add_page()
+    pdf = FPDF()
+    pdf.set_auto_page_break(auto=True, margin=15)
+    pdf.add_page()
 
-        pdf.set_font("Helvetica", "B", 18)
-        pdf.cell(0, 12, "Zenith AI - Chat History", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font("Helvetica", "B", 18)
+    pdf.cell(
+        0, 12,
+        "Zenith AI - Chat History",
+        new_x="LMARGIN",
+        new_y="NEXT"
+    )
 
-        pdf.ln(5)
-
-        for message in st.session_state.messages:
-            role = "You" if message["role"] == "user" else "Zenith AI"
-            content = message["content"]
-
-            # Basic font compatibility
-            content = content.encode("latin-1", "replace").decode("latin-1")
-
-            pdf.set_font("Helvetica", "B", 12)
-            pdf.cell(0, 8, role, new_x="LMARGIN", new_y="NEXT")
-
-            pdf.set_font("Helvetica", "", 11)
-            pdf.multi_cell(0, 7, content)
-
-            pdf.ln(4)
-
-        pdf_bytes = pdf.output()
-
-        st.download_button(
-            label="⬇ Download Chat as PDF",
-            data=pdf_bytes,
-            file_name="Zenith_AI_Chat.pdf",
-            mime="application/pdf",
-            key="zenith_download_pdf",
-            use_container_width=True
-        )
-
-    export_text = ""
+    pdf.ln(5)
 
     for message in st.session_state.messages:
 
         role = "You" if message["role"] == "user" else "Zenith AI"
+        content = message["content"]
 
-        export_text += f"{role}:\n{message['content']}\n\n"
-        export_text += "-" * 50 + "\n\n"
+        # Convert text for basic Helvetica compatibility
+        content = content.encode(
+            "latin-1", "replace"
+        ).decode("latin-1")
+
+        pdf.set_font("Helvetica", "B", 12)
+        pdf.cell(
+            0, 8,
+            role,
+            new_x="LMARGIN",
+            new_y="NEXT"
+        )
+
+        pdf.set_font("Helvetica", "", 11)
+        pdf.multi_cell(0, 7, content)
+
+        pdf.ln(4)
+
+    pdf_bytes = bytes(pdf.output())
 
     st.download_button(
-        label="⬇ Download Chat",
-        data=export_text,
-        file_name="Zenith_AI_Chat.txt",
-        mime="text/plain",
-        use_container_width=True,
-        key="zenith_download_chat"
+        label="⬇ Download Chat as PDF",
+        data=pdf_bytes,
+        file_name="Zenith_AI_Chat.pdf",
+        mime="application/pdf",
+        key="zenith_download_pdf",
+        use_container_width=True
     )
 
 
@@ -722,10 +729,11 @@ if prompt:
     # PREVIOUS CONVERSATION HISTORY
     history = st.session_state.messages[:-1]
 
-    # GENERATE AI RESPONSE
+    # DISPLAY USER QUESTION
     with st.chat_message("user"):
         st.markdown(prompt)
 
+    # GENERATE AI RESPONSE
     with st.chat_message("assistant"):
 
         with st.spinner("Thinking..."):
@@ -737,10 +745,14 @@ if prompt:
 
         st.markdown(answer)
 
-        # COPYABLE RESPONSE
-        st.code(
-            answer,
-            language=None
+        # WHITE COPYABLE RESPONSE BOX
+        st.text_area(
+            "Copy response",
+            value=answer,
+            height=min(max(120, len(answer) // 3), 400),
+            key=f"copy_response_new_{st.session_state.current_chat_id}",
+            disabled=True,
+            label_visibility="collapsed"
         )
 
     # SAVE ASSISTANT RESPONSE
