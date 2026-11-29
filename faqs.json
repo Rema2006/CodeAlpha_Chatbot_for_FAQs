@@ -1,0 +1,63 @@
+
+[
+  {
+    "question": "What are the college admission requirements?",
+    "answer": "Students must complete the required previous education and submit the necessary documents to apply for admission."
+  },
+  {
+    "question": "How can I apply for admission?",
+    "answer": "You can apply for admission by filling out the application form and submitting the required documents to the college admission office."
+  },
+  {
+    "question": "What courses are available?",
+    "answer": "The college offers various undergraduate and postgraduate courses across different departments. Contact the college for the current course list."
+  },
+  {
+    "question": "What is the college fee?",
+    "answer": "College fees depend on the course and admission category. Contact the administration office for the exact fee details."
+  },
+  {
+    "question": "How can I pay my fees?",
+    "answer": "Fees can be paid using the payment methods provided by the college administration."
+  },
+  {
+    "question": "When does the college start?",
+    "answer": "The academic calendar and semester start dates are announced by the college."
+  },
+  {
+    "question": "Where is the college located?",
+    "answer": "Please check the official college website or contact the college office for location details."
+  },
+  {
+    "question": "Does the college provide scholarships?",
+    "answer": "Scholarships may be available for eligible students. Contact the scholarship department to learn about eligibility and application details."
+  },
+  {
+    "question": "Is hostel accommodation available?",
+    "answer": "Hostel availability depends on the college. Contact the hostel office for accommodation details."
+  },
+  {
+    "question": "How can I contact the college?",
+    "answer": "You can contact the college through its official website, email, telephone or administration office."
+  },
+  {
+    "question": "What are the college timings?",
+    "answer": "College timings are determined by the academic schedule and department. Contact your department for the timetable."
+  },
+  {
+    "question": "How do I get my student ID card?",
+    "answer": "Students can request their ID cards from the college administration or student office."
+  },
+  {
+    "question": "How can I get my examination timetable?",
+    "answer": "The examination timetable is generally published through official college announcements or the student portal."
+  },
+  {
+    "question": "What is the attendance requirement?",
+    "answer": "Students must follow the attendance requirements specified by their university and college academic regulations."
+  },
+  {
+    "question": "Does the college provide placements?",
+    "answer": "The placement department supports eligible students through placement activities, training and recruitment opportunities."
+  }
+]
