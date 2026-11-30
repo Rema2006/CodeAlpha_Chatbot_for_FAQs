@@ -1,4 +1,3 @@
-
 import streamlit as st
 from fpdf import FPDF
 
@@ -17,7 +16,7 @@ from chat_history import (
 
 # ---------- CONFIG ----------
 st.set_page_config(
-    page_title="Zenith AI",
+    page_title="Lumora",
     page_icon="✦",
     layout="wide"
 )
@@ -28,8 +27,6 @@ init_history_db()
 # ---------- DESIGN ----------
 st.markdown("""
 <style>
-
-/* Main background */
 .stApp {
     background: #FAF8F5 !important;
     color: #292724 !important;
@@ -39,7 +36,6 @@ st.markdown("""
     background: transparent !important;
 }
 
-/* Main content */
 .block-container {
     max-width: 900px;
     padding-top: 2rem !important;
@@ -49,13 +45,11 @@ h1, h2, h3, h4 {
     color: #46352F !important;
 }
 
-/* Input labels */
 .stTextInput label,
 .stTextInput label p {
     color: #46352F !important;
 }
 
-/* Text input backgrounds */
 .stTextInput div[data-baseweb="input"],
 .stTextInput div[data-baseweb="input"] > div,
 .stTextInput div[data-baseweb="input"] div,
@@ -68,18 +62,15 @@ h1, h2, h3, h4 {
     border-radius: 10px !important;
 }
 
-/* Input border */
 .stTextInput div[data-baseweb="input"] {
     border: 1px solid #D8C8B8 !important;
 }
 
-/* Focused input */
 .stTextInput div[data-baseweb="input"]:focus-within {
     border: 1px solid #D8C8B8 !important;
     box-shadow: none !important;
 }
 
-/* Chrome autofill */
 .stTextInput input:-webkit-autofill,
 .stTextInput input:-webkit-autofill:hover,
 .stTextInput input:-webkit-autofill:focus,
@@ -89,13 +80,11 @@ h1, h2, h3, h4 {
     background-color: #FFFFFF !important;
 }
 
-/* Password visibility button */
 div[data-baseweb="input"] button {
     background-color: #FFFFFF !important;
     color: #46352F !important;
 }
 
-/* Forms */
 [data-testid="stForm"] {
     background-color: #FAF8F5 !important;
     border: 1px solid #E3D8CD !important;
@@ -103,7 +92,6 @@ div[data-baseweb="input"] button {
     padding: 20px !important;
 }
 
-/* Buttons */
 .stButton button,
 .stFormSubmitButton button {
     background-color: #89566E !important;
@@ -120,7 +108,6 @@ div[data-baseweb="input"] button {
     color: #FFFFFF !important;
 }
 
-/* Alerts */
 [data-testid="stAlert"] {
     background-color: #F7E8E3 !important;
     border: 1px solid #E8C9BD !important;
@@ -134,7 +121,6 @@ div[data-baseweb="input"] button {
     color: #713D32 !important;
 }
 
-/* Sidebar */
 [data-testid="stSidebar"] {
     background-color: #F0EDE7 !important;
     border-right: 1px solid #E3D8CD !important;
@@ -155,7 +141,6 @@ div[data-baseweb="input"] button {
     color: #46352F !important;
 }
 
-/* Chat input */
 [data-testid="stChatInput"] {
     background-color: #FFFFFF !important;
     border: 1px solid #DED6CB !important;
@@ -178,7 +163,6 @@ div[data-baseweb="input"] button {
     opacity: 1 !important;
 }
 
-/* Chat messages */
 [data-testid="stChatMessage"] {
     background-color: #F1ECE5 !important;
     border-radius: 18px !important;
@@ -193,7 +177,6 @@ div[data-baseweb="input"] button {
     line-height: 1.7 !important;
 }
 
-/* WHITE COPY BOX */
 .stTextArea textarea {
     background-color: #FFFFFF !important;
     color: #292724 !important;
@@ -212,7 +195,6 @@ div[data-baseweb="input"] button {
     opacity: 1 !important;
 }
 
-/* Main headings */
 [data-testid="stMarkdownContainer"] h2 {
     font-size: 30px !important;
     font-weight: 600 !important;
@@ -225,7 +207,6 @@ div[data-baseweb="input"] button {
 hr {
     border-color: #E4DDD4 !important;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -241,7 +222,13 @@ defaults = {
     "chatbot": None,
     "editing_chat_id": None,
     "confirm_clear": False,
-    "suggested_prompt": None
+    "suggested_prompt": None,
+    "enhanced_prompt_result": None,
+    "chat_summary": None,
+    "summary_chat_id": None,
+    "text_analyzer_result": None,
+    "writing_result": None,
+    "idea_result": None
 }
 
 for key, value in defaults.items():
@@ -262,7 +249,7 @@ if not st.session_state.logged_in:
     with center:
 
         st.markdown(
-            "<h1 style='text-align:center;'>✦ Zenith AI</h1>",
+            "<h1 style='text-align:center;'>✦ Lumora</h1>",
             unsafe_allow_html=True
         )
 
@@ -306,6 +293,17 @@ if not st.session_state.logged_in:
                         st.session_state.messages = []
                         st.session_state.current_chat_id = None
                         st.session_state.editing_chat_id = None
+
+                        st.session_state.chat_summary = None
+                        st.session_state.summary_chat_id = None
+
+                        st.session_state.enhanced_prompt_result = None
+                        st.session_state.suggested_prompt = None
+
+                        st.session_state.text_analyzer_result = None
+                        st.session_state.writing_result = None
+                        st.session_state.idea_result = None
+
                         st.rerun()
 
                     else:
@@ -322,7 +320,7 @@ if not st.session_state.logged_in:
         else:
 
             st.markdown("### Create your account")
-            st.write("Join Zenith AI.")
+            st.write("Join Lumora.")
 
             with st.form("register_form"):
 
@@ -383,8 +381,25 @@ if not st.session_state.logged_in:
 # ---------- CHAT SIDEBAR ----------
 with st.sidebar:
 
-    st.markdown("## ✦ Zenith AI")
+    st.markdown("## ✦ Lumora")
     st.caption(f"Signed in: {st.session_state.email}")
+
+    # AI MODES
+    st.markdown("### 🧠 AI Mode")
+
+    ai_mode = st.selectbox(
+        "Choose how Lumora responds",
+        [
+            "🌐 General Mode",
+            "📚 Study Mode",
+            "💻 Coding Mode",
+            "🎨 Creative Mode",
+            "💼 Professional Mode",
+            "🎤 Interview Mode",
+            "🌱 Simple Mode"
+        ],
+        key="lumora_ai_mode"
+    )
 
     # NEW CHAT
     if st.button("＋ New chat", use_container_width=True):
@@ -393,6 +408,16 @@ with st.sidebar:
         st.session_state.current_chat_id = None
         st.session_state.editing_chat_id = None
         st.session_state.suggested_prompt = None
+
+        st.session_state.chat_summary = None
+        st.session_state.summary_chat_id = None
+
+        st.session_state.enhanced_prompt_result = None
+
+        st.session_state.text_analyzer_result = None
+        st.session_state.writing_result = None
+        st.session_state.idea_result = None
+
         st.rerun()
 
     st.markdown("---")
@@ -428,6 +453,16 @@ with st.sidebar:
 
                     st.session_state.editing_chat_id = None
                     st.session_state.suggested_prompt = None
+
+                    st.session_state.chat_summary = None
+                    st.session_state.summary_chat_id = None
+
+                    st.session_state.enhanced_prompt_result = None
+
+                    st.session_state.text_analyzer_result = None
+                    st.session_state.writing_result = None
+                    st.session_state.idea_result = None
+
                     st.rerun()
 
             # EDIT CHAT TITLE
@@ -457,8 +492,16 @@ with st.sidebar:
                     )
 
                     if st.session_state.current_chat_id == chat_id:
+
                         st.session_state.current_chat_id = None
                         st.session_state.messages = []
+
+                        st.session_state.chat_summary = None
+                        st.session_state.summary_chat_id = None
+
+                        st.session_state.text_analyzer_result = None
+                        st.session_state.writing_result = None
+                        st.session_state.idea_result = None
 
                     if st.session_state.editing_chat_id == chat_id:
                         st.session_state.editing_chat_id = None
@@ -527,6 +570,16 @@ with st.sidebar:
                 st.session_state.editing_chat_id = None
                 st.session_state.confirm_clear = False
 
+                st.session_state.chat_summary = None
+                st.session_state.summary_chat_id = None
+
+                st.session_state.enhanced_prompt_result = None
+                st.session_state.suggested_prompt = None
+
+                st.session_state.text_analyzer_result = None
+                st.session_state.writing_result = None
+                st.session_state.idea_result = None
+
                 st.rerun()
 
         with col_no:
@@ -538,8 +591,8 @@ with st.sidebar:
 
     st.markdown("---")
 
-    with st.expander("About Zenith AI"):
-        st.write("Your AI assistant.")
+    with st.expander("About Lumora"):
+        st.write("Your personal AI assistant.")
         st.caption("Powered by Gemini.")
 
     # LOGOUT
@@ -552,51 +605,26 @@ with st.sidebar:
         st.session_state.editing_chat_id = None
         st.session_state.auth_page = "login"
         st.session_state.confirm_clear = False
+
+        st.session_state.chat_summary = None
+        st.session_state.summary_chat_id = None
+
+        st.session_state.enhanced_prompt_result = None
+        st.session_state.suggested_prompt = None
+
+        st.session_state.text_analyzer_result = None
+        st.session_state.writing_result = None
+        st.session_state.idea_result = None
+
         st.rerun()
 
 
 # ---------- MAIN CHAT ----------
-st.markdown("### ✦ Zenith AI")
+st.markdown("### ✦ Lumora")
 
 
-# ---------- QUICK SUGGESTIONS ----------
+# ---------- CLEAN DASHBOARD ----------
 if not st.session_state.messages:
-
-    st.markdown("#### Try asking")
-
-    suggestion_col1, suggestion_col2 = st.columns(2)
-
-    with suggestion_col1:
-
-        if st.button("💡 Explain a concept", use_container_width=True):
-
-            st.session_state.suggested_prompt = (
-                "Explain artificial intelligence in simple words with examples."
-            )
-            st.rerun()
-
-        if st.button("💻 Help me with coding", use_container_width=True):
-
-            st.session_state.suggested_prompt = (
-                "Teach me Python programming with a simple example."
-            )
-            st.rerun()
-
-    with suggestion_col2:
-
-        if st.button("✍️ Write something", use_container_width=True):
-
-            st.session_state.suggested_prompt = (
-                "Help me write a professional email."
-            )
-            st.rerun()
-
-        if st.button("🌍 Explore something", use_container_width=True):
-
-            st.session_state.suggested_prompt = (
-                "Tell me an interesting fact about the world."
-            )
-            st.rerun()
 
     st.markdown("<br><br>", unsafe_allow_html=True)
 
@@ -619,7 +647,7 @@ for i, message in enumerate(st.session_state.messages):
 
         st.markdown(message["content"])
 
-        # WHITE COPYABLE RESPONSE BOX
+        # COPY RESPONSE BOX
         if message["role"] == "assistant":
 
             st.text_area(
@@ -636,8 +664,6 @@ for i, message in enumerate(st.session_state.messages):
 
 
 # ---------- EXPORT CHAT AS PDF ----------
-# This section is outside the message loop.
-
 if st.session_state.messages:
 
     pdf = FPDF()
@@ -645,9 +671,10 @@ if st.session_state.messages:
     pdf.add_page()
 
     pdf.set_font("Helvetica", "B", 18)
+
     pdf.cell(
         0, 12,
-        "Zenith AI - Chat History",
+        "Lumora - Chat History",
         new_x="LMARGIN",
         new_y="NEXT"
     )
@@ -656,15 +683,15 @@ if st.session_state.messages:
 
     for message in st.session_state.messages:
 
-        role = "You" if message["role"] == "user" else "Zenith AI"
+        role = "You" if message["role"] == "user" else "Lumora"
         content = message["content"]
 
-        # Convert text for basic Helvetica compatibility
         content = content.encode(
             "latin-1", "replace"
         ).decode("latin-1")
 
         pdf.set_font("Helvetica", "B", 12)
+
         pdf.cell(
             0, 8,
             role,
@@ -682,20 +709,492 @@ if st.session_state.messages:
     st.download_button(
         label="⬇ Download Chat as PDF",
         data=pdf_bytes,
-        file_name="Zenith_AI_Chat.pdf",
+        file_name="Lumora_Chat.pdf",
         mime="application/pdf",
-        key="zenith_download_pdf",
+        key="lumora_download_pdf",
         use_container_width=True
     )
+
+
+# ---------- CHAT SUMMARY ----------
+if st.session_state.messages:
+
+    with st.expander("📝 Summarize this conversation"):
+
+        st.write(
+            "Generate a summary of your current conversation."
+        )
+
+        if st.button(
+            "📝 Generate Chat Summary",
+            key="generate_chat_summary"
+        ):
+
+            summary_instruction = (
+                "Summarize the entire conversation below. "
+                "Organize the summary into these sections when relevant:\n"
+                "1. Main topic\n"
+                "2. Key points discussed\n"
+                "3. Important information\n"
+                "4. Decisions or conclusions\n"
+                "5. Next steps or action items\n\n"
+                "Keep the summary concise, clear and easy to understand. "
+                "Do not invent information. Summarize the conversation."
+            )
+
+            with st.spinner("Creating your summary..."):
+
+                summary = st.session_state.chatbot.get_response(
+                    summary_instruction,
+                    st.session_state.messages
+                )
+
+            st.session_state.chat_summary = summary
+            st.session_state.summary_chat_id = (
+                st.session_state.current_chat_id
+            )
+
+        # DISPLAY SUMMARY
+        if (
+            st.session_state.chat_summary
+            and st.session_state.summary_chat_id
+            == st.session_state.current_chat_id
+        ):
+
+            st.markdown("### 📝 Conversation Summary")
+
+            st.markdown(st.session_state.chat_summary)
+
+            st.text_area(
+                "Copy summary",
+                value=st.session_state.chat_summary,
+                height=200,
+                key="chat_summary_copy",
+                disabled=True,
+                label_visibility="collapsed"
+            )
+
+
+# ---------- AI TEXT ANALYZER ----------
+with st.expander("🔍 AI Text Analyzer"):
+
+    st.write(
+        "Paste text, articles, notes or any content. "
+        "Lumora will analyze it for you."
+    )
+
+    analyzer_text = st.text_area(
+        "Enter or paste your text",
+        placeholder="Paste your text here...",
+        height=200,
+        key="analyzer_input"
+    )
+
+    analyzer_task = st.selectbox(
+        "What do you want to do?",
+        [
+            "Summarize Text",
+            "Explain in Simple Words",
+            "Extract Key Points",
+            "Analyze the Text",
+            "Find Pros and Cons",
+            "Generate Questions from Text",
+            "Check Grammar and Improve"
+        ],
+        key="analyzer_task"
+    )
+
+    if st.button(
+        "🔍 Analyze Text",
+        key="analyze_text_button",
+        use_container_width=True
+    ):
+
+        if not analyzer_text.strip():
+
+            st.warning("Please enter some text first.")
+
+        else:
+
+            analyzer_instructions = {
+                "Summarize Text": (
+                    "Create a clear and concise summary of the given text. "
+                    "Preserve the important information."
+                ),
+
+                "Explain in Simple Words": (
+                    "Explain the given text in simple English. "
+                    "Explain difficult words and concepts with examples."
+                ),
+
+                "Extract Key Points": (
+                    "Extract the most important points from the given text. "
+                    "Organize them using clear headings and bullet points."
+                ),
+
+                "Analyze the Text": (
+                    "Analyze the given text in detail. Explain its main topic, "
+                    "meaning, tone, important arguments and conclusions."
+                ),
+
+                "Find Pros and Cons": (
+                    "Identify the advantages and disadvantages discussed "
+                    "or implied in the given text. Clearly separate pros and cons."
+                ),
+
+                "Generate Questions from Text": (
+                    "Generate useful questions based on the provided text. "
+                    "Include a mixture of factual and understanding questions "
+                    "and provide answers."
+                ),
+
+                "Check Grammar and Improve": (
+                    "Correct grammar, spelling, punctuation and clarity. "
+                    "Preserve the original meaning while improving the text."
+                )
+            }
+
+            analysis_prompt = (
+                analyzer_instructions[analyzer_task]
+                + "\n\nText to process:\n"
+                + analyzer_text
+            )
+
+            with st.spinner("Analyzing your text..."):
+
+                result = st.session_state.chatbot.get_response(
+                    analysis_prompt,
+                    []
+                )
+
+            st.session_state.text_analyzer_result = result
+
+    # DISPLAY ANALYZER RESULT
+    if st.session_state.text_analyzer_result:
+
+        st.markdown("### 📄 Analysis Result")
+
+        st.markdown(st.session_state.text_analyzer_result)
+
+        st.text_area(
+            "Copy analysis",
+            value=st.session_state.text_analyzer_result,
+            height=200,
+            key="analyzer_copy_result",
+            disabled=True,
+            label_visibility="collapsed"
+        )
+
+
+# ---------- AI WRITING ASSISTANT ----------
+with st.expander("✍️ AI Writing Assistant"):
+
+    st.write(
+        "Write, rewrite, improve or correct your content."
+    )
+
+    writing_task = st.selectbox(
+        "Choose a writing task",
+        [
+            "Write an Email",
+            "Write an Essay",
+            "Write a Professional Message",
+            "Write a Social Media Caption",
+            "Rewrite My Text",
+            "Correct Grammar",
+            "Make Text Professional",
+            "Make Text Simple",
+            "Create a Resume Section",
+            "Write a Speech"
+        ],
+        key="writing_task"
+    )
+
+    writing_input = st.text_area(
+        "Describe what you want to write or enter your existing text",
+        placeholder="Enter your instructions or text here...",
+        height=180,
+        key="writing_input"
+    )
+
+    writing_tone = st.selectbox(
+        "Choose tone",
+        [
+            "Natural",
+            "Professional",
+            "Friendly",
+            "Formal",
+            "Creative",
+            "Simple"
+        ],
+        key="writing_tone"
+    )
+
+    if st.button(
+        "✍️ Generate Writing",
+        key="writing_generate_button",
+        use_container_width=True
+    ):
+
+        if not writing_input.strip():
+
+            st.warning("Please enter your instructions or text.")
+
+        else:
+
+            writing_instructions = {
+                "Write an Email": (
+                    "Write a complete email based on the user's instructions. "
+                    "Include an appropriate subject line and email body."
+                ),
+
+                "Write an Essay": (
+                    "Write a well-organized essay with an introduction, "
+                    "main body and conclusion."
+                ),
+
+                "Write a Professional Message": (
+                    "Create a clear, polished and professional message."
+                ),
+
+                "Write a Social Media Caption": (
+                    "Create engaging social media captions. "
+                    "Give a few suitable alternatives when appropriate."
+                ),
+
+                "Rewrite My Text": (
+                    "Rewrite the provided text to improve clarity, flow "
+                    "and readability while preserving the original meaning."
+                ),
+
+                "Correct Grammar": (
+                    "Correct grammar, spelling and punctuation. "
+                    "Preserve the original meaning."
+                ),
+
+                "Make Text Professional": (
+                    "Rewrite the content in a professional and polished tone."
+                ),
+
+                "Make Text Simple": (
+                    "Rewrite the content using simple, easy-to-understand words."
+                ),
+
+                "Create a Resume Section": (
+                    "Create a professional resume section based on the user's "
+                    "information. Do not invent qualifications or experience."
+                ),
+
+                "Write a Speech": (
+                    "Create a natural speech with an introduction, main points "
+                    "and conclusion. Make it suitable for speaking aloud."
+                )
+            }
+
+            writing_prompt = (
+                writing_instructions[writing_task]
+                + "\n\nTone: "
+                + writing_tone
+                + "\n\nUser instructions or content:\n"
+                + writing_input
+            )
+
+            with st.spinner("Writing..."):
+
+                result = st.session_state.chatbot.get_response(
+                    writing_prompt,
+                    []
+                )
+
+            st.session_state.writing_result = result
+
+    # DISPLAY WRITING RESULT
+    if st.session_state.writing_result:
+
+        st.markdown("### ✨ Generated Content")
+
+        st.markdown(st.session_state.writing_result)
+
+        st.text_area(
+            "Copy generated content",
+            value=st.session_state.writing_result,
+            height=250,
+            key="writing_copy_result",
+            disabled=True,
+            label_visibility="collapsed"
+        )
+
+
+# ---------- IDEA GENERATOR ----------
+with st.expander("💡 Idea Generator"):
+
+    st.write(
+        "Generate creative and useful ideas for any purpose."
+    )
+
+    idea_category = st.selectbox(
+        "Choose a category",
+        [
+            "Project Ideas",
+            "Business Ideas",
+            "Content Ideas",
+            "Presentation Ideas",
+            "Event Ideas",
+            "Startup Ideas",
+            "Research Ideas",
+            "Personal Goals",
+            "Any Other Ideas"
+        ],
+        key="idea_category"
+    )
+
+    idea_topic = st.text_input(
+        "Topic or area",
+        placeholder="Example: Artificial Intelligence, college, business...",
+        key="idea_topic"
+    )
+
+    idea_details = st.text_area(
+        "Additional requirements (optional)",
+        placeholder="Example: Beginner-friendly, low budget, unique...",
+        height=120,
+        key="idea_details"
+    )
+
+    idea_count = st.selectbox(
+        "Number of ideas",
+        [5, 10, 15, 20],
+        key="idea_count"
+    )
+
+    if st.button(
+        "💡 Generate Ideas",
+        key="idea_generate_button",
+        use_container_width=True
+    ):
+
+        if not idea_topic.strip():
+
+            st.warning("Please enter a topic.")
+
+        else:
+
+            idea_prompt = (
+                "Generate "
+                + str(idea_count)
+                + " creative, useful and distinct ideas.\n\n"
+                + "Category: "
+                + idea_category
+                + "\nTopic: "
+                + idea_topic
+                + "\nAdditional requirements: "
+                + (idea_details if idea_details.strip() else "None")
+                + "\n\nFor each idea, provide a title, short explanation "
+                + "and useful details when appropriate. "
+                + "Avoid repetitive or generic ideas."
+            )
+
+            with st.spinner("Generating ideas..."):
+
+                result = st.session_state.chatbot.get_response(
+                    idea_prompt,
+                    []
+                )
+
+            st.session_state.idea_result = result
+
+    # DISPLAY IDEA RESULT
+    if st.session_state.idea_result:
+
+        st.markdown("### 💡 Generated Ideas")
+
+        st.markdown(st.session_state.idea_result)
+
+        st.text_area(
+            "Copy ideas",
+            value=st.session_state.idea_result,
+            height=250,
+            key="idea_copy_result",
+            disabled=True,
+            label_visibility="collapsed"
+        )
+
+
+# ---------- SMART PROMPT ENHANCER ----------
+with st.expander("✨ Smart Prompt Enhancer"):
+
+    st.write(
+        "Turn a simple question into a better AI prompt."
+    )
+
+    prompt_to_enhance = st.text_area(
+        "Enter your prompt",
+        placeholder="Example: Explain machine learning...",
+        key="prompt_enhancer_input"
+    )
+
+    if st.button(
+        "✨ Enhance Prompt",
+        key="enhance_prompt_button"
+    ):
+
+        if prompt_to_enhance.strip():
+
+            with st.spinner("Enhancing your prompt..."):
+
+                enhancer_instruction = (
+                    "Rewrite the user's prompt to make it clearer, "
+                    "more detailed, and effective for an AI assistant. "
+                    "Preserve the original intent. Do not answer the prompt. "
+                    "Return only the improved prompt.\n\n"
+                    "Original prompt: "
+                    + prompt_to_enhance
+                )
+
+                enhanced_prompt = st.session_state.chatbot.get_response(
+                    enhancer_instruction,
+                    []
+                )
+
+                st.session_state.enhanced_prompt_result = enhanced_prompt
+
+        else:
+            st.warning("Please enter a prompt first.")
+
+    # DISPLAY ENHANCED PROMPT
+    if st.session_state.get("enhanced_prompt_result"):
+
+        st.markdown("#### ✨ Enhanced Prompt")
+
+        st.text_area(
+            "Review your enhanced prompt",
+            value=st.session_state.enhanced_prompt_result,
+            height=180,
+            key="enhanced_prompt_display",
+            disabled=True
+        )
+
+        if st.button(
+            "Use Enhanced Prompt",
+            key="use_enhanced_prompt"
+        ):
+
+            st.session_state.suggested_prompt = (
+                st.session_state.enhanced_prompt_result
+            )
+
+            st.session_state.enhanced_prompt_result = None
+            st.rerun()
 
 
 # ---------- CHAT INPUT ----------
 prompt = st.chat_input(
     "Ask anything...",
-    key="zenith_main_chat_input"
+    key="lumora_main_chat_input"
 )
 
-# HANDLE SUGGESTED PROMPT
+
+# ---------- HANDLE SUGGESTED PROMPT ----------
 if st.session_state.suggested_prompt:
 
     prompt = st.session_state.suggested_prompt
@@ -736,21 +1235,75 @@ if prompt:
     # GENERATE AI RESPONSE
     with st.chat_message("assistant"):
 
+        # AI MODE INSTRUCTIONS
+        mode_instructions = {
+
+            "🌐 General Mode": (
+                "Answer helpfully, accurately and naturally. "
+                "Provide useful information and examples when needed."
+            ),
+
+            "📚 Study Mode": (
+                "Act as a patient teacher. Explain concepts clearly "
+                "with definitions, examples, important points and "
+                "easy explanations suitable for students."
+            ),
+
+            "💻 Coding Mode": (
+                "Act as an expert programming tutor. Provide correct "
+                "code, explain it step by step, help debug errors "
+                "and suggest improvements."
+            ),
+
+            "🎨 Creative Mode": (
+                "Be creative and imaginative. Help with stories, "
+                "brainstorming, creative writing, ideas and designs."
+            ),
+
+            "💼 Professional Mode": (
+                "Respond in a professional, formal and polished manner. "
+                "Use clear structure, professional language and "
+                "well-organized explanations."
+            ),
+
+            "🎤 Interview Mode": (
+                "Act as an interview coach. Explain concepts, provide "
+                "interview questions, sample answers and preparation tips."
+            ),
+
+            "🌱 Simple Mode": (
+                "Explain everything in very simple English. Use short "
+                "sentences, easy words and relatable examples."
+            )
+        }
+
+        selected_instruction = mode_instructions.get(
+            ai_mode,
+            mode_instructions["🌐 General Mode"]
+        )
+
+        mode_prompt = (
+            selected_instruction
+            + "\n\nUser question: "
+            + prompt
+        )
+
+        # GENERATE RESPONSE
         with st.spinner("Thinking..."):
 
             answer = st.session_state.chatbot.get_response(
-                prompt,
+                mode_prompt,
                 history
             )
 
         st.markdown(answer)
 
-        # WHITE COPYABLE RESPONSE BOX
+        # COPY RESPONSE BOX
         st.text_area(
             "Copy response",
             value=answer,
             height=min(max(120, len(answer) // 3), 400),
-            key=f"copy_response_new_{st.session_state.current_chat_id}",
+            key=f"copy_response_latest_{chat_id}",
             disabled=True,
             label_visibility="collapsed"
         )
@@ -774,7 +1327,7 @@ st.markdown("""
     color: #77716A;
     font-size: 13px;
 ">
-    ✦ Zenith AI · Your personal AI assistant<br>
+    ✦ Lumora · Your personal AI assistant<br>
     Built with Streamlit & Gemini
 </div>
 """, unsafe_allow_html=True)
